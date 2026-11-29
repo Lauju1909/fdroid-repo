@@ -13,6 +13,7 @@ env/
 
 # Build caches & temporary files
 /target/
+_site/
 tmp/
 repo/
 .fdroid/

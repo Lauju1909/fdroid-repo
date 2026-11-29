@@ -56,6 +56,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fdroidserver
 
+      - name: Run Rust Unit & Metadata Tests
+        run: cargo test
+
       - name: Compile Rust Repository Builder (only when changed)
         if: steps.cache-builder.outputs.cache-hit != 'true'
         run: cargo build --release

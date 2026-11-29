@@ -47,17 +47,37 @@ struct AppEntry {
     icon: Option<String>,
     #[serde(default)]
     icon_url: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     status: Option<String>,
-    #[serde(default)]
+    #[serde(
+        default,
+        rename = "paymentType",
+        alias = "payment_type",
+        skip_serializing_if = "Option::is_none"
+    )]
     payment_type: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     price: Option<String>,
-    #[serde(default)]
+    #[serde(
+        default,
+        rename = "paymentUrl",
+        alias = "payment_url",
+        skip_serializing_if = "Option::is_none"
+    )]
     payment_url: Option<String>,
-    #[serde(default)]
+    #[serde(
+        default,
+        rename = "isBeta",
+        alias = "is_beta",
+        skip_serializing_if = "Option::is_none"
+    )]
     is_beta: Option<bool>,
-    #[serde(default)]
+    #[serde(
+        default,
+        rename = "hideAuthor",
+        alias = "hide_author",
+        skip_serializing_if = "Option::is_none"
+    )]
     hide_author: Option<bool>,
     #[serde(flatten)]
     extra: HashMap<String, serde_json::Value>,
@@ -81,6 +101,62 @@ struct GitHubRelease {
     assets: Vec<GitHubAsset>,
 }
 
+fn patch_axml_content(content: &str) -> String {
+    content
+        .lines()
+        .map(|line| {
+            if line.contains("pass # raise ResParserError") {
+                line.to_string()
+            } else {
+                line.replace("raise ResParserError", "pass # raise ResParserError")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn patch_apk_content(content: &str) -> String {
+    content
+        .lines()
+        .map(|line| {
+            if line.contains("pass # raise APKError") {
+                line.to_string()
+            } else {
+                line.replace("raise APKError", "pass # raise APKError")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn patch_update_py_content(content: &str) -> (String, bool) {
+    if content.contains("logging.warning(f'scan_apk failed on {apkfile}: {e}')") {
+        return (content.to_string(), false);
+    }
+    let mut new_lines = Vec::new();
+    let mut patched = false;
+    for line in content.lines() {
+        if line.trim() == "apk = scan_apk(apkfile)" {
+            let indent = line
+                .chars()
+                .take_while(|c| c.is_whitespace())
+                .collect::<String>();
+            new_lines.push(format!("{}try:", indent));
+            new_lines.push(format!("{}    apk = scan_apk(apkfile)", indent));
+            new_lines.push(format!("{}except Exception as e:", indent));
+            new_lines.push(format!(
+                "{}    logging.warning(f'scan_apk failed on {{apkfile}}: {{e}}')",
+                indent
+            ));
+            new_lines.push(format!("{}    return None", indent));
+            patched = true;
+        } else {
+            new_lines.push(line.to_string());
+        }
+    }
+    (new_lines.join("\n"), patched)
+}
+
 fn patch_androguard_and_fdroid() {
     println!("=== [Rust] Patching Androguard & fdroidserver for Modern Android Compatibility ===");
     let roots = ["/usr/lib/python3", "/usr/local/lib"];
@@ -101,10 +177,8 @@ fn patch_androguard_and_fdroid() {
                 match name {
                     "axml.py" => axml_files.push(path.to_path_buf()),
                     "apk.py" => apk_files.push(path.to_path_buf()),
-                    "update.py" => {
-                        if path.to_string_lossy().contains("fdroidserver") {
-                            update_files.push(path.to_path_buf());
-                        }
+                    "update.py" if path.to_string_lossy().contains("fdroidserver") => {
+                        update_files.push(path.to_path_buf());
                     }
                     _ => {}
                 }
@@ -113,42 +187,28 @@ fn patch_androguard_and_fdroid() {
     }
 
     for f in axml_files {
-        if let Ok(mut content) = fs::read_to_string(&f) {
+        if let Ok(content) = fs::read_to_string(&f) {
             println!("Patching axml {:?}...", f);
-            content = content.replace("raise ResParserError", "pass # raise ResParserError");
-            let _ = fs::write(&f, content);
+            let patched = patch_axml_content(&content);
+            let _ = fs::write(&f, patched);
         }
     }
 
     for f in apk_files {
-        if let Ok(mut content) = fs::read_to_string(&f) {
+        if let Ok(content) = fs::read_to_string(&f) {
             println!("Patching apk {:?}...", f);
-            content = content.replace("raise APKError", "pass # raise APKError");
-            let _ = fs::write(&f, content);
+            let patched = patch_apk_content(&content);
+            let _ = fs::write(&f, patched);
         }
     }
 
     for f in update_files {
         if let Ok(content) = fs::read_to_string(&f) {
             println!("Checking / patching scan_apk in {:?}...", f);
-            let mut new_lines = Vec::new();
-            let mut patched = false;
-            for line in content.lines() {
-                if line.trim() == "apk = scan_apk(apkfile)" {
-                    let indent = line.chars().take_while(|c| c.is_whitespace()).collect::<String>();
-                    new_lines.push(format!("{}try:", indent));
-                    new_lines.push(format!("{}    apk = scan_apk(apkfile)", indent));
-                    new_lines.push(format!("{}except Exception as e:", indent));
-                    new_lines.push(format!("{}    logging.warning(f'scan_apk failed on {{apkfile}}: {{e}}')", indent));
-                    new_lines.push(format!("{}    return None", indent));
-                    patched = true;
-                } else {
-                    new_lines.push(line.to_string());
-                }
-            }
+            let (updated, patched) = patch_update_py_content(&content);
             if patched {
                 println!("Successfully patched {:?} with consistent indentation.", f);
-                let _ = fs::write(&f, new_lines.join("\n"));
+                let _ = fs::write(&f, updated);
             }
         }
     }
@@ -203,11 +263,21 @@ fn download_file(api_url: &str, browser_url: &str, dest_path: &Path) -> bool {
         }
         cmd.args(["-o", &dest_str, api_url]);
         if let Ok(status) = cmd.status() {
-            if status.success() && dest_path.exists() && fs::metadata(dest_path).map(|m| m.len() > 1000).unwrap_or(false) {
-                println!("Saved {:?} via GitHub API ({} bytes)", dest_path, fs::metadata(dest_path).unwrap().len());
+            if status.success()
+                && dest_path.exists()
+                && fs::metadata(dest_path)
+                    .map(|m| m.len() > 1000)
+                    .unwrap_or(false)
+            {
+                println!(
+                    "Saved {:?} via GitHub API ({} bytes)",
+                    dest_path,
+                    fs::metadata(dest_path).map(|m| m.len()).unwrap_or(0)
+                );
                 return true;
             }
         }
+        let _ = fs::remove_file(dest_path);
     }
 
     // 2. Try via browser_download_url with curl
@@ -215,39 +285,62 @@ fn download_file(api_url: &str, browser_url: &str, dest_path: &Path) -> bool {
         let mut cmd = Command::new("curl");
         cmd.args(["-fSL", "--retry", "3", "-o", &dest_str, browser_url]);
         if let Ok(status) = cmd.status() {
-            if status.success() && dest_path.exists() && fs::metadata(dest_path).map(|m| m.len() > 1000).unwrap_or(false) {
-                println!("Saved {:?} via browser download URL ({} bytes)", dest_path, fs::metadata(dest_path).unwrap().len());
+            if status.success()
+                && dest_path.exists()
+                && fs::metadata(dest_path)
+                    .map(|m| m.len() > 1000)
+                    .unwrap_or(false)
+            {
+                println!(
+                    "Saved {:?} via browser download URL ({} bytes)",
+                    dest_path,
+                    fs::metadata(dest_path).map(|m| m.len()).unwrap_or(0)
+                );
                 return true;
             }
         }
+        let _ = fs::remove_file(dest_path);
     }
 
     // 3. Fallback via ureq
-    let target_url = if !browser_url.is_empty() { browser_url } else { api_url };
+    let target_url = if !browser_url.is_empty() {
+        browser_url
+    } else {
+        api_url
+    };
+    if target_url.is_empty() {
+        return false;
+    }
     let agent = http_agent();
     for attempt in 1..=3 {
-        let mut req = agent
-            .get(target_url)
-            .set("Accept", "application/vnd.android.package-archive, application/octet-stream, */*");
+        let mut req = agent.get(target_url).set(
+            "Accept",
+            "application/vnd.android.package-archive, application/octet-stream, */*",
+        );
         if target_url.contains("api.github.com") && !token.trim().is_empty() {
             req = req.set("Authorization", &format!("token {}", token.trim()));
         }
         match req.call() {
             Ok(resp) => {
                 let mut bytes = Vec::new();
-                if resp.into_reader().read_to_end(&mut bytes).is_ok() && bytes.len() > 1000 {
-                    if fs::write(dest_path, &bytes).is_ok() {
-                        println!("Saved {:?} via ureq ({} bytes)", dest_path, bytes.len());
-                        return true;
-                    }
+                if resp.into_reader().read_to_end(&mut bytes).is_ok()
+                    && bytes.len() > 1000
+                    && fs::write(dest_path, &bytes).is_ok()
+                {
+                    println!("Saved {:?} via ureq ({} bytes)", dest_path, bytes.len());
+                    return true;
                 }
             }
             Err(e) => {
-                eprintln!("Download attempt {}/3 failed for {}: {}", attempt, target_url, e);
+                eprintln!(
+                    "Download attempt {}/3 failed for {}: {}",
+                    attempt, target_url, e
+                );
                 std::thread::sleep(Duration::from_secs(2));
             }
         }
     }
+    let _ = fs::remove_file(dest_path);
     false
 }
 
@@ -423,6 +516,45 @@ fn html_escape(input: &str) -> String {
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
+}
+
+fn build_fdroid_deeplink(repo_url: &str) -> String {
+    let without_scheme = repo_url
+        .strip_prefix("https://")
+        .or_else(|| repo_url.strip_prefix("http://"))
+        .unwrap_or(repo_url);
+    format!("fdroidrepos://{}", without_scheme)
+}
+
+fn decode_base64_secret(input: &str) -> Result<Vec<u8>, base64::DecodeError> {
+    let cleaned: String = input.chars().filter(|c| !c.is_whitespace()).collect();
+    BASE64.decode(cleaned)
+}
+
+fn select_best_apk_asset<'a>(assets: &'a [GitHubAsset]) -> Option<&'a GitHubAsset> {
+    let mut release_apks: Vec<&'a GitHubAsset> = assets
+        .iter()
+        .filter(|a| {
+            let lower = a.name.to_lowercase();
+            lower.ends_with(".apk") && !lower.contains("debug") && !lower.contains("unsigned")
+        })
+        .collect();
+
+    if release_apks.is_empty() {
+        return None;
+    }
+
+    release_apks.sort_by_key(|a| {
+        let lower = a.name.to_lowercase();
+        if lower.starts_with("lauju_") || lower.contains("release") {
+            0
+        } else {
+            1
+        }
+    });
+
+    Some(release_apks[0])
 }
 
 fn generate_landing_page(apps_data: &[AppEntry], repo_url: &str, base_dir: &Path) {
@@ -447,12 +579,13 @@ fn generate_landing_page(apps_data: &[AppEntry], repo_url: &str, base_dir: &Path
         });
         let version = html_escape(app.release_tag.as_deref().unwrap_or("Aktuell"));
         let apk_url = app.direct_apk_url.as_deref().unwrap_or("#");
-        let gh_url = format!("https://github.com/{}", app.repo);
+        let gh_url = html_escape(&format!("https://github.com/{}", app.repo));
 
         let dl_btn = if apk_url != "#" {
+            let escaped_apk_url = html_escape(apk_url);
             format!(
                 r#"<a href="{}" class="btn btn-primary" aria-label="{} Version {} direkt als APK herunterladen">📥 Direkt-APK ({})</a>"#,
-                apk_url, name, version, version
+                escaped_apk_url, name, version, version
             )
         } else {
             r#"<span class="badge">Noch kein APK-Release</span>"#.to_string()
@@ -475,14 +608,13 @@ fn generate_landing_page(apps_data: &[AppEntry], repo_url: &str, base_dir: &Path
         ));
     }
 
-    let repo_url_no_scheme = repo_url
-        .trim_start_matches("https://")
-        .trim_start_matches("http://");
-    let one_click_url = format!(
-        "fdroidrepos://{}?fingerprint={}",
-        repo_url_no_scheme, REPO_FINGERPRINT
-    );
-    let full_copy_url = format!("{}?fingerprint={}", repo_url, REPO_FINGERPRINT);
+    let one_click_url = html_escape(&format!(
+        "{}?fingerprint={}",
+        build_fdroid_deeplink(repo_url),
+        REPO_FINGERPRINT
+    ));
+    let full_copy_url = html_escape(&format!("{}?fingerprint={}", repo_url, REPO_FINGERPRINT));
+    let repo_url = html_escape(repo_url);
 
     let html = format!(
         r#"<!DOCTYPE html>
@@ -776,7 +908,8 @@ fn build_repository(base_dir: &Path) {
     let github_owner = env::var("GITHUB_REPOSITORY_OWNER")
         .ok()
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| GITHUB_USER_DEFAULT.to_string());
+        .unwrap_or_else(|| GITHUB_USER_DEFAULT.to_string())
+        .to_lowercase();
     let repo_full = env::var("GITHUB_REPOSITORY").unwrap_or_default();
     let repo_name = repo_full
         .split('/')
@@ -812,19 +945,38 @@ fn build_repository(base_dir: &Path) {
     if let Ok(app_ks_b64) = env::var("APP_RELEASE_KEYSTORE_BASE64") {
         let trimmed = app_ks_b64.trim();
         if !trimmed.is_empty() {
-            if let Ok(decoded) = BASE64.decode(trimmed) {
-                let _ = fs::write(&app_keystore_path, decoded);
-                println!("Restored official app release keystore from secret.");
+            match decode_base64_secret(trimmed) {
+                Ok(decoded) => {
+                    let _ = fs::write(&app_keystore_path, decoded);
+                    println!("Restored official app release keystore from secret.");
+                }
+                Err(e) => {
+                    panic!(
+                        "Failed to decode APP_RELEASE_KEYSTORE_BASE64 secret: {}",
+                        e
+                    );
+                }
             }
         }
     }
 
+    let mut repo_keystore_from_secret = false;
     if let Ok(repo_ks_b64) = env::var("FDROID_REPO_KEYSTORE_BASE64") {
         let trimmed = repo_ks_b64.trim();
         if !trimmed.is_empty() {
-            if let Ok(decoded) = BASE64.decode(trimmed) {
-                let _ = fs::write(&keystore_path, decoded);
-                println!("Restored persistent F-Droid repository keystore from secret.");
+            match decode_base64_secret(trimmed) {
+                Ok(decoded) => {
+                    fs::write(&keystore_path, decoded)
+                        .expect("Failed to write persistent F-Droid repository keystore");
+                    repo_keystore_from_secret = true;
+                    println!("Restored persistent F-Droid repository keystore from secret.");
+                }
+                Err(e) => {
+                    panic!(
+                        "Failed to decode FDROID_REPO_KEYSTORE_BASE64 secret (refusing to regenerate repo key): {}",
+                        e
+                    );
+                }
             }
         }
     }
@@ -835,14 +987,27 @@ fn build_repository(base_dir: &Path) {
                 key_alias = detected;
             }
             None => {
-                println!("Warning: Keystore cannot be verified with configured password. Removing to regenerate fresh PKCS12 keystore.");
+                if repo_keystore_from_secret {
+                    panic!(
+                        "Restored FDROID_REPO_KEYSTORE_BASE64 could not be verified with FDROID_REPO_KEYSTORE_PASSWORD. Refusing to regenerate keystore to protect repository fingerprint!"
+                    );
+                }
+                println!("Warning: Local keystore cannot be verified with configured password. Removing to regenerate fresh PKCS12 keystore.");
                 let _ = fs::remove_file(&keystore_path);
             }
         }
     }
 
     if !keystore_path.exists() {
-        println!("Generating persistent PKCS12 keystore for F-Droid repo with alias '{}'...", key_alias);
+        if env::var("GITHUB_ACTIONS").is_ok() {
+            panic!(
+                "No F-Droid repository keystore found in CI (FDROID_REPO_KEYSTORE_BASE64 missing). Refusing to generate an ephemeral keystore that would change the repo fingerprint!"
+            );
+        }
+        println!(
+            "Generating persistent PKCS12 keystore for F-Droid repo with alias '{}'...",
+            key_alias
+        );
         let _ = Command::new("keytool")
             .args([
                 "-genkeypair",
@@ -951,47 +1116,35 @@ keydname: "CN=Lauju Barrierefreier App-Store, OU=Accessibility, O=Lauju1909, L=B
                         continue;
                     }
 
-                    let mut apk_assets: Vec<&GitHubAsset> = rel
-                        .assets
-                        .iter()
-                        .filter(|a| {
-                            let lower = a.name.to_lowercase();
-                            lower.ends_with(".apk")
-                                && !lower.contains("debug")
-                                && !lower.contains("unsigned")
-                        })
-                        .collect();
-
-                    if apk_assets.is_empty() {
-                        continue;
-                    }
-
-                    apk_assets.sort_by_key(|a| {
-                        let lower = a.name.to_lowercase();
-                        if lower.starts_with("lauju_") || lower.contains("release") {
-                            0
-                        } else {
-                            1
+                    let Some(best_asset) = select_best_apk_asset(&rel.assets) else {
+                        let has_any_apk = rel
+                            .assets
+                            .iter()
+                            .any(|a| a.name.to_lowercase().ends_with(".apk"));
+                        if has_any_apk {
+                            println!(
+                                "Skipping release {} for {} (only debug/unsigned APKs found)",
+                                tag, repo_full_name
+                            );
                         }
-                    });
+                        continue;
+                    };
 
-                    let best_asset = apk_assets[0];
                     let dl_url = &best_asset.browser_download_url;
-                    let safe_tag = tag.replace('/', "_").replace(' ', "_");
+                    let safe_tag = tag.replace(['/', ' '], "_");
                     let dest_filename =
                         format!("{}_{}_{}", safe_repo_prefix, safe_tag, best_asset.name);
                     let dest_path = repo_dir_ref.join(&dest_filename);
-
-                    app.release_tag = Some(tag.clone());
-                    app.direct_apk_url = Some(dl_url.clone());
-                    app.release_date = Some(rel.published_at.clone());
-                    app.version_name = Some(tag.trim_start_matches('v').to_string());
 
                     // Cache hit: reuse already downloaded & signed APK without re-downloading or re-signing
                     let cached_ok = dest_path.exists()
                         && fs::metadata(&dest_path).map(|m| m.len() > 1000).unwrap_or(false);
                     if cached_ok {
                         println!("[cache-hit] Reusing signed APK {}", dest_filename);
+                        app.release_tag = Some(tag.clone());
+                        app.direct_apk_url = Some(dl_url.clone());
+                        app.release_date = Some(rel.published_at.clone());
+                        app.version_name = Some(tag.trim_start_matches('v').to_string());
                         if let Ok(mut set) = active_apks_ref.lock() {
                             set.insert(dest_filename);
                         }
@@ -1000,6 +1153,10 @@ keydname: "CN=Lauju Barrierefreier App-Store, OU=Accessibility, O=Lauju1909, L=B
                     }
 
                     if download_file(&best_asset.url, dl_url, &dest_path) {
+                        app.release_tag = Some(tag.clone());
+                        app.direct_apk_url = Some(dl_url.clone());
+                        app.release_date = Some(rel.published_at.clone());
+                        app.version_name = Some(tag.trim_start_matches('v').to_string());
                         if app_keystore_path_ref.exists() {
                             resign_apk_if_needed(
                                 &dest_path,
@@ -1047,10 +1204,15 @@ keydname: "CN=Lauju Barrierefreier App-Store, OU=Accessibility, O=Lauju1909, L=B
     let ok = status.map(|s| s.success()).unwrap_or(false);
     if !ok {
         println!("fdroid update returned non-zero, retrying without --create-metadata...");
-        let _ = Command::new("fdroid")
+        let retry_ok = Command::new("fdroid")
             .args(["update", "-c"])
             .current_dir(&fdroid_dir)
-            .status();
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false);
+        if !retry_ok {
+            panic!("`fdroid update` failed on both attempts; aborting to avoid deploying a broken repository.");
+        }
     }
 
     // Extract index-v1.json from index-v1.jar if generated
@@ -1103,6 +1265,206 @@ fn main() {
         _ => {
             patch_androguard_and_fdroid();
             build_repository(&base_dir);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_html_escape() {
+        assert_eq!(
+            html_escape(r#"A & B <tag attr="x" single='y'>"#),
+            "A &amp; B &lt;tag attr=&quot;x&quot; single=&#x27;y&#x27;&gt;"
+        );
+    }
+
+    #[test]
+    fn test_build_fdroid_deeplink() {
+        assert_eq!(
+            build_fdroid_deeplink("https://lauju1909.github.io/fdroid-repo/fdroid/repo"),
+            "fdroidrepos://lauju1909.github.io/fdroid-repo/fdroid/repo"
+        );
+        assert_eq!(
+            build_fdroid_deeplink("http://example.com/repo"),
+            "fdroidrepos://example.com/repo"
+        );
+        assert_eq!(
+            build_fdroid_deeplink("example.com/repo"),
+            "fdroidrepos://example.com/repo"
+        );
+    }
+
+    #[test]
+    fn test_decode_base64_secret_handles_whitespace() {
+        let multiline = "SGVs\nbG8g\r\nV29y bGQ=\n";
+        let decoded = decode_base64_secret(multiline).expect("should decode multiline base64");
+        assert_eq!(decoded, b"Hello World");
+    }
+
+    #[test]
+    fn test_patch_helpers_are_idempotent() {
+        let axml = "    raise ResParserError('bad')\n    return 1";
+        let once = patch_axml_content(axml);
+        assert!(once.contains("pass # raise ResParserError('bad')"));
+        assert_eq!(patch_axml_content(&once), once);
+
+        let apk = "    raise APKError('bad')\n    return 1";
+        let once = patch_apk_content(apk);
+        assert!(once.contains("pass # raise APKError('bad')"));
+        assert_eq!(patch_apk_content(&once), once);
+
+        let update_py = "def scan():\n    apk = scan_apk(apkfile)\n    return apk";
+        let (once, changed1) = patch_update_py_content(update_py);
+        assert!(changed1);
+        assert!(once.contains("    try:\n        apk = scan_apk(apkfile)"));
+        let (twice, changed2) = patch_update_py_content(&once);
+        assert!(!changed2);
+        assert_eq!(twice, once);
+    }
+
+    #[test]
+    fn test_select_best_apk_asset_filters_and_prioritizes() {
+        let assets = vec![
+            GitHubAsset {
+                url: "".into(),
+                name: "app-debug.apk".into(),
+                browser_download_url: "https://example.com/debug.apk".into(),
+            },
+            GitHubAsset {
+                url: "".into(),
+                name: "app-release-unsigned.apk".into(),
+                browser_download_url: "https://example.com/unsigned.apk".into(),
+            },
+            GitHubAsset {
+                url: "".into(),
+                name: "checksums.txt".into(),
+                browser_download_url: "https://example.com/checksums.txt".into(),
+            },
+            GitHubAsset {
+                url: "".into(),
+                name: "generic.apk".into(),
+                browser_download_url: "https://example.com/generic.apk".into(),
+            },
+            GitHubAsset {
+                url: "".into(),
+                name: "app-release.apk".into(),
+                browser_download_url: "https://example.com/release.apk".into(),
+            },
+        ];
+
+        let best = select_best_apk_asset(&assets).expect("should select release apk");
+        assert_eq!(best.name, "app-release.apk");
+
+        let debug_only = vec![assets[0].clone(), assets[1].clone()];
+        assert!(select_best_apk_asset(&debug_only).is_none());
+    }
+
+    #[test]
+    fn test_apps_json_schema_and_roundtrip() {
+        let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let raw = fs::read_to_string(manifest_dir.join("apps.json"))
+            .expect("apps.json must be readable");
+        let apps: Vec<AppEntry> =
+            serde_json::from_str(&raw).expect("apps.json must deserialize into Vec<AppEntry>");
+
+        assert!(!apps.is_empty(), "apps.json must contain at least one app");
+
+        let mut seen_ids = HashSet::new();
+        for app in &apps {
+            let id = app
+                .id
+                .as_deref()
+                .expect("every app in apps.json must have an id");
+            assert!(!id.trim().is_empty(), "app id must not be empty");
+            assert!(
+                seen_ids.insert(id.to_string()),
+                "duplicate app id in apps.json: {}",
+                id
+            );
+            assert!(
+                app.repo.contains('/'),
+                "app repo must be in owner/repo format: {}",
+                app.repo
+            );
+            assert!(
+                !app.name.trim().is_empty(),
+                "app name must not be empty for {}",
+                id
+            );
+            assert!(
+                !app.extra.contains_key("paymentType"),
+                "paymentType should deserialize into payment_type, not extra"
+            );
+            assert!(
+                !app.extra.contains_key("isBeta"),
+                "isBeta should deserialize into is_beta, not extra"
+            );
+        }
+
+        let serialized = serde_json::to_string(&apps).expect("apps should serialize");
+        assert!(
+            !serialized.contains("\"payment_type\""),
+            "serialized apps.json must not emit duplicate snake_case payment_type"
+        );
+        assert!(
+            !serialized.contains("\"is_beta\""),
+            "serialized apps.json must not emit duplicate snake_case is_beta"
+        );
+    }
+
+    #[test]
+    fn test_metadata_files_comply_with_agents_md() {
+        let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let metadata_dir = manifest_dir.join("fdroid").join("metadata");
+
+        let raw = fs::read_to_string(manifest_dir.join("apps.json"))
+            .expect("apps.json must be readable");
+        let apps: Vec<AppEntry> = serde_json::from_str(&raw).expect("apps.json must parse");
+
+        // Every app in apps.json must have a metadata YAML file
+        for app in &apps {
+            let id = app.id.as_deref().expect("app id missing");
+            let meta_path = metadata_dir.join(format!("{}.yml", id));
+            assert!(
+                meta_path.exists(),
+                "Missing F-Droid metadata file for app {}: {:?}",
+                id,
+                meta_path
+            );
+        }
+
+        // Every metadata YAML file must obey AGENTS.md rules
+        let forbidden_prefixes = [
+            "Builds:",
+            "RepoType:",
+            "CurrentVersion:",
+            "CurrentVersionCode:",
+        ];
+        for entry in fs::read_dir(&metadata_dir).expect("read metadata dir") {
+            let path = entry.expect("dir entry").path();
+            if path.extension().and_then(|s| s.to_str()) != Some("yml") {
+                continue;
+            }
+            let content = fs::read_to_string(&path).expect("read metadata yml");
+            let first_line = content.lines().next().unwrap_or("");
+            assert!(
+                first_line.starts_with("Name: ") && first_line.len() > "Name: ".len(),
+                "{:?} must start with 'Name: <App Title>' on line 1 (AGENTS.md)",
+                path
+            );
+            for line in content.lines() {
+                for forbidden in &forbidden_prefixes {
+                    assert!(
+                        !line.starts_with(forbidden),
+                        "{:?} contains forbidden block '{}' (AGENTS.md)",
+                        path,
+                        forbidden
+                    );
+                }
+            }
         }
     }
 }

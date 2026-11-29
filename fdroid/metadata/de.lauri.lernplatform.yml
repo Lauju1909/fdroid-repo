@@ -1,0 +1,17 @@
+Name: Lernplattform Android
+AutoName: Lernplattform Android
+Summary: Barrierefreie Lern- und Wissensplattform für Schule & Alltag (TalkBack-optimiert)
+Categories:
+  - Education
+License: MIT
+AuthorName: Lauju1909
+SourceCode: https://github.com/Lauju1909/Lernplatform-Android
+IssueTracker: https://github.com/Lauju1909/Lernplatform-Android/issues
+Description: |-
+  Lernplattform Android ist eine barrierefreie Lern- und Wissensplattform für Schule und Alltag,
+  speziell optimiert für Google TalkBack und Screenreader.
+
+  Features:
+  - 100% barrierefrei und für Screenreader (TalkBack) optimiert
+  - Strukturierte Lerninhalte für Schule und Alltag
+  - Offline nutzbar und datenschutzfreundlich
