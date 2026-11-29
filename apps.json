@@ -22,10 +22,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentType": "free",
-    "paymentUrl": "https://ko-fi.com/lauju1909",
     "isBeta": false,
-    "hideAuthor": false
+    "paymentType": "free",
+    "hideAuthor": false,
+    "paymentUrl": "https://ko-fi.com/lauju1909"
   },
   {
     "id": "de.lauri.audiostudiotycoon",
@@ -50,10 +50,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentType": "free",
-    "hideAuthor": false,
+    "paymentUrl": "",
     "isBeta": true,
-    "paymentUrl": ""
+    "paymentType": "free",
+    "hideAuthor": false
   },
   {
     "id": "de.lauri.minigames",
@@ -78,10 +78,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "isBeta": true,
-    "hideAuthor": false,
     "paymentType": "free",
-    "paymentUrl": ""
+    "isBeta": true,
+    "paymentUrl": "",
+    "hideAuthor": false
   },
   {
     "id": "de.lauri.vokabelstar",
@@ -106,10 +106,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "hideAuthor": false,
+    "isBeta": true,
     "paymentType": "free",
-    "paymentUrl": "",
-    "isBeta": true
+    "hideAuthor": false,
+    "paymentUrl": ""
   },
   {
     "id": "de.lauri.bfwenglisch",
@@ -162,10 +162,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentUrl": "",
-    "paymentType": "free",
     "hideAuthor": false,
-    "isBeta": false
+    "isBeta": false,
+    "paymentUrl": "",
+    "paymentType": "free"
   },
   {
     "id": "de.lwl.stundenplan",
@@ -191,9 +191,9 @@
     "is_beta": null,
     "hide_author": null,
     "paymentUrl": "",
-    "hideAuthor": false,
     "paymentType": "free",
-    "isBeta": false
+    "isBeta": false,
+    "hideAuthor": false
   },
   {
     "id": "de.lauri.dokumentenbetrachter",
@@ -218,10 +218,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "isBeta": true,
-    "paymentUrl": "",
     "hideAuthor": false,
-    "paymentType": "free"
+    "paymentUrl": "",
+    "paymentType": "free",
+    "isBeta": true
   },
   {
     "id": "de.lauri.schrittzaehler",
@@ -248,8 +248,8 @@
     "hide_author": null,
     "paymentType": "free",
     "paymentUrl": "",
-    "hideAuthor": false,
-    "isBeta": false
+    "isBeta": false,
+    "hideAuthor": false
   },
   {
     "id": "de.lwl.speiseplan",
@@ -276,8 +276,8 @@
     "hide_author": null,
     "isBeta": false,
     "paymentUrl": "",
-    "hideAuthor": false,
-    "paymentType": "free"
+    "paymentType": "free",
+    "hideAuthor": false
   },
   {
     "id": "de.klardaten.app",
@@ -302,10 +302,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentType": "free",
-    "hideAuthor": false,
     "isBeta": false,
-    "paymentUrl": ""
+    "hideAuthor": false,
+    "paymentUrl": "",
+    "paymentType": "free"
   },
   {
     "id": "com.nutricheck.app",
@@ -330,9 +330,9 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "isBeta": false,
-    "paymentType": "free",
+    "paymentUrl": "",
     "hideAuthor": false,
-    "paymentUrl": ""
+    "paymentType": "free",
+    "isBeta": false
   }
 ]
