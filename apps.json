@@ -22,9 +22,9 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "isBeta": false,
     "paymentType": "free",
     "paymentUrl": "https://ko-fi.com/lauju1909",
+    "isBeta": false,
     "hideAuthor": false
   },
   {
@@ -51,8 +51,8 @@
     "is_beta": null,
     "hide_author": null,
     "paymentType": "free",
-    "isBeta": true,
     "hideAuthor": false,
+    "isBeta": true,
     "paymentUrl": ""
   },
   {
@@ -78,9 +78,9 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentType": "free",
     "isBeta": true,
     "hideAuthor": false,
+    "paymentType": "free",
     "paymentUrl": ""
   },
   {
@@ -106,9 +106,9 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentUrl": "",
     "hideAuthor": false,
     "paymentType": "free",
+    "paymentUrl": "",
     "isBeta": true
   },
   {
@@ -134,10 +134,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentUrl": "",
-    "paymentType": "free",
     "hideAuthor": false,
-    "isBeta": true
+    "paymentUrl": "",
+    "isBeta": true,
+    "paymentType": "free"
   },
   {
     "id": "de.lauri.lernplatform",
@@ -162,10 +162,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "isBeta": false,
+    "paymentUrl": "",
     "paymentType": "free",
     "hideAuthor": false,
-    "paymentUrl": ""
+    "isBeta": false
   },
   {
     "id": "de.lwl.stundenplan",
@@ -190,9 +190,9 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
+    "paymentUrl": "",
     "hideAuthor": false,
     "paymentType": "free",
-    "paymentUrl": "",
     "isBeta": false
   },
   {
@@ -218,10 +218,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentType": "free",
-    "hideAuthor": false,
     "isBeta": true,
-    "paymentUrl": ""
+    "paymentUrl": "",
+    "hideAuthor": false,
+    "paymentType": "free"
   },
   {
     "id": "de.lauri.schrittzaehler",
@@ -246,10 +246,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentUrl": "",
     "paymentType": "free",
-    "isBeta": false,
-    "hideAuthor": false
+    "paymentUrl": "",
+    "hideAuthor": false,
+    "isBeta": false
   },
   {
     "id": "de.lwl.speiseplan",
@@ -274,10 +274,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "paymentUrl": "",
     "isBeta": false,
-    "paymentType": "free",
-    "hideAuthor": false
+    "paymentUrl": "",
+    "hideAuthor": false,
+    "paymentType": "free"
   },
   {
     "id": "de.klardaten.app",
@@ -302,10 +302,10 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "isBeta": false,
-    "paymentUrl": "",
+    "paymentType": "free",
     "hideAuthor": false,
-    "paymentType": "free"
+    "isBeta": false,
+    "paymentUrl": ""
   },
   {
     "id": "com.nutricheck.app",
@@ -330,9 +330,9 @@
     "payment_url": null,
     "is_beta": null,
     "hide_author": null,
-    "hideAuthor": false,
     "isBeta": false,
     "paymentType": "free",
+    "hideAuthor": false,
     "paymentUrl": ""
   }
 ]
