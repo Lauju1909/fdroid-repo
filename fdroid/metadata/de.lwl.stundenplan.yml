@@ -1,6 +1,6 @@
-Name: Barrierefreies WebUntis
-AutoName: Barrierefreies WebUntis
-Summary: Der barrierefreie Stundenplan für WebUntis – optimiert für Schüler mit Sehbeeinträchtigung
+Name: Barrierefreies Untis
+AutoName: Barrierefreies Untis
+Summary: Der barrierefreie Stundenplan für Untis – optimiert für Schüler mit Sehbeeinträchtigung
 Categories:
   - Education
 License: MIT
@@ -8,7 +8,7 @@ AuthorName: Lauju1909
 SourceCode: https://github.com/Lauju1909/BarrierefreierStundenplanLWL-Android
 IssueTracker: https://github.com/Lauju1909/BarrierefreierStundenplanLWL-Android/issues
 Description: |-
-  Barrierefreies WebUntis ermöglicht Schülern und Lehrkräften einen schnellen,
+  Barrierefreies Untis ermöglicht Schülern und Lehrkräften einen schnellen,
   barrierefreien Zugriff auf Stundenpläne, Vertretungen und Schulinformationen.
   Entwickelt am LWL-Berufskolleg Soest.
 
