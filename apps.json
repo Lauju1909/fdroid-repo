@@ -286,5 +286,29 @@
     "paymentUrl": "",
     "isBeta": false,
     "hideAuthor": false
+  },
+  {
+    "id": "de.lauri.laujumusik",
+    "repo": "Lauju1909/Lauju-Musik",
+    "name": "Lauju Musik",
+    "author": "Lauju1909",
+    "category": "multimedia",
+    "summary": "",
+    "description": "",
+    "desc": "Barrierefreie Musik-App (TalkBack-optimiert) – Lieder ohne Anmeldung in voller Länge anhören, offline speichern und direkt Rückmeldung geben (Angehört, War super oder Verbesserungsvorschlag)",
+    "package_name": "de.lauri.laujumusik",
+    "version_name": null,
+    "version_code": null,
+    "release_tag": null,
+    "direct_apk_url": null,
+    "release_date": null,
+    "icon": "https://raw.githubusercontent.com/Lauju1909/Lauju-Musik/main/fastlane/metadata/android/de-DE/images/icon.png",
+    "icon_url": "https://lauju1909.github.io/fdroid-repo/icons/Lauju1909_Lauju-Musik.png",
+    "status": "approved",
+    "paymentType": "free",
+    "price": "",
+    "paymentUrl": "",
+    "isBeta": false,
+    "hideAuthor": false
   }
 ]
