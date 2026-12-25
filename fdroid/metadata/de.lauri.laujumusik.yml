@@ -1,0 +1,19 @@
+Name: Lauju Musik
+AutoName: Lauju Musik
+Summary: Barrierefreie Musik-App ohne Anmeldung mit Rückmeldungen (TalkBack-optimiert)
+Categories:
+  - Multimedia
+License: MIT
+AuthorName: Lauju1909
+SourceCode: https://github.com/Lauju1909/Lauju-Musik
+IssueTracker: https://github.com/Lauju1909/Lauju-Musik/issues
+Description: |-
+  Lauju Musik ist eine barrierefreie Musik-App für Android und Windows, speziell optimiert für TalkBack und NVDA.
+
+  Funktionen:
+  - Lieder sofort und komplett ohne Anmeldung in voller Länge anhören
+  - Offline-Speicherung direkt auf dem Gerät
+  - Steuerung über den Sperrbildschirm und Kopfhörertasten (MediaSession)
+  - Einfache Rückmeldung zu jedem Lied: Angehört, War super (ohne Verbesserung) oder eigener Verbesserungsvorschlag
+  - Hoher Kontrast, große Schaltflächen und automatische Spracherkennung (Deutsch / Englisch)
+  - Eingebaute Update-Prüfung über GitHub Releases
