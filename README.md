@@ -47,12 +47,13 @@ Tippe auf folgenden Link, um das Repository mit nur einem Klick direkt in **F-Dr
 | **Barrierefreies WebUntis** | `de.lwl.stundenplan` | Barrierefreier Stundenplan für Schüler am LWL-Berufskolleg Soest |
 | **Audio Mini Games** | `de.lauri.minigames` | Über 60 barrierefreie Minispiele, spielbar nach Gehör und Haptik |
 | **Lernplattform Android** | `de.lauri.lernplatform` | Barrierefreie Lern- und Wissensplattform für Schule & Alltag |
+| **Lauju Hörspiele** | `de.lauri.laujuhoerspiele` | Barrierefreie Hörspiel-App mit Staffel 1 von „Sternenarche Asträa“ (alle 5 Folgen & Cover, Experiment & Technik-Test) |
 
 ---
 
 ## ⚙️ Wie dieses Repository funktioniert
 
-1. **Automatischer Build & Signierung:** Eine GitHub Actions Workflow-Pipeline fragt regelmäßig die neuesten Releases der fünf App-Repositories ab.
+1. **Automatischer Build & Signierung:** Eine GitHub Actions Workflow-Pipeline fragt regelmäßig die neuesten Releases der App-Repositories ab.
 2. **Offizielle Entwickler-Signatur:** Alle APKs werden mit dem offiziellen Release-Schlüssel von Lauju signiert (`apksigner`).
 3. **F-Droid Katalog:** `fdroidserver` erstellt den signierten F-Droid Index (`index-v1.json`, `index.jar`).
 4. **Hosting via GitHub Pages:** Der Katalog wird über GitHub Pages öffentlich und sicher bereitgestellt.
