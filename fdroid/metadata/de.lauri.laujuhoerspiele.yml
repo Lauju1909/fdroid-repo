@@ -1,0 +1,22 @@
+Name: Lauju Hörspiele
+AutoName: Lauju Hörspiele
+Summary: Barrierefreie Sci-Fi-Hörspiel-App (Alle 5 Folgen · Technik-Test)
+Categories:
+  - Multimedia
+License: MIT
+AuthorName: Lauju1909
+SourceCode: https://github.com/Lauju1909/lauju-hoerspiele
+IssueTracker: https://github.com/Lauju1909/lauju-hoerspiele/issues
+WebSite: https://lauju1909.github.io/sternenarche-astraea/
+Description: |-
+  Lauju Hörspiele ist eine 100 % kostenlose, barrierefreie Hörspiel-App für Android und Windows, speziell optimiert für TalkBack und NVDA.
+
+  Hinweis (Experiment & Technik-Test):
+  Alle 5 Folgen der Serie „Sternenarche Asträa“ (Staffel 1 komplett, über 47 Minuten Spielzeit) sind experimentelle Technik-Tests von Lauju, um auszuprobieren, was heute technisch mit modernen KI-Stimmen, Orchester-Filmmusik und 3D-Kino-Sounddesign möglich ist.
+
+  Funktionen:
+  - Alle 5 Folgen komplett enthalten (Folge 1 bis zum großen Staffelfinale Folge 5)
+  - Sofort abspielbar ohne Anmeldung mit -15s/+15s, Tempo (0,85x–1,5x), Vorherige/Nächste Folge und direkten Kapitel-Sprüngen
+  - Lädt neue Folgen automatisch live über die Webseite nach
+  - Automatische App-Updates über diese F-Droid / Neo-Store Paketquelle sowie eingebaute Update-Prüfung
+  - Hoher Kontrast, Schriftgrößen-Umschalter und vollständige EU-AI-Act-Transparenz
