@@ -310,5 +310,29 @@
     "paymentUrl": "",
     "isBeta": false,
     "hideAuthor": false
+  },
+  {
+    "id": "de.lauri.laujuhoerspiele",
+    "repo": "Lauju1909/lauju-hoerspiele",
+    "name": "Lauju Hörspiele",
+    "author": "Lauju1909",
+    "category": "multimedia",
+    "summary": "",
+    "description": "",
+    "desc": "Barrierefreie Science-Fiction-Hörspiel-App von Lauju (TalkBack-optimiert) – alle 5 Folgen von Sternenarche Asträa (Staffel 1 komplett, über 47 Minuten). Hinweis: Experimentelles Technik-Test-Projekt.",
+    "package_name": "de.lauri.laujuhoerspiele",
+    "version_name": "1.0.1",
+    "version_code": null,
+    "release_tag": "v1.0.1",
+    "direct_apk_url": "https://github.com/Lauju1909/lauju-hoerspiele/releases/download/v1.0.1/Lauju_Hoerspiele_v1.0.1_Android.apk",
+    "release_date": "2026-12-26T12:24:06Z",
+    "icon": "https://raw.githubusercontent.com/Lauju1909/lauju-hoerspiele/main/fastlane/metadata/android/de-DE/images/icon.png",
+    "icon_url": "https://lauju1909.github.io/fdroid-repo/icons/Lauju1909_lauju-hoerspiele.png",
+    "status": "approved",
+    "paymentType": "free",
+    "price": "",
+    "paymentUrl": "",
+    "isBeta": false,
+    "hideAuthor": false
   }
 ]
